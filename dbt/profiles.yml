@@ -1,0 +1,12 @@
+olist_lakehouse:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('DBT_HOST', 'localhost') }}"
+      port: 5433
+      user: "{{ env_var('DBT_USER', 'dw') }}"
+      password: "{{ env_var('DBT_PASSWORD', 'dw123') }}"
+      dbname: olist_dw
+      schema: public
+      threads: 4
