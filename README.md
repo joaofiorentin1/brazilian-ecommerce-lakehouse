@@ -1,56 +1,56 @@
 # Brazilian E-commerce Lakehouse
 
-End-to-end batch data pipeline using the [Olist Brazilian E-commerce dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) with a Medallion architecture (Bronze → Silver → Gold).
+Pipeline de dados batch de ponta a ponta com o [dataset de e-commerce brasileiro da Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) e arquitetura Medallion (Bronze → Silver → Gold).
 
-## Architecture
+## Arquitetura
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                        ORCHESTRATION                            │
+│                        ORQUESTRAÇÃO                             │
 │                       Apache Airflow                            │
 └────────────┬───────────────────────────────┬────────────────────┘
              │                               │
              ▼                               ▼
     ┌─────────────────┐             ┌─────────────────┐
-    │  Ingestion DAG  │             │ Processing DAG  │
-    │  CSV → Bronze   │             │  Spark Jobs     │
+    │  DAG Ingestão   │             │ DAG Processam.  │
+    │  CSV → Bronze   │             │  Jobs Spark     │
     └────────┬────────┘             └────────┬────────┘
              │                               │
              ▼                               ▼
     ┌─────────────────────────────────────────────────┐
-    │                  MinIO (S3-compatible)           │
+    │                  MinIO (compatível S3)           │
     │  ┌──────────┐   ┌──────────┐   ┌──────────┐    │
     │  │  Bronze  │──▶│  Silver  │──▶│   Gold   │    │
-    │  │ Raw CSVs │   │  Delta   │   │  Delta   │    │
+    │  │ CSV raw  │   │  Delta   │   │  Delta   │    │
     │  └──────────┘   └──────────┘   └──────────┘    │
     └─────────────────────────────────────────────────┘
              │                               │
              ▼                               ▼
     ┌─────────────────┐             ┌─────────────────┐
-    │   PySpark Jobs  │             │   dbt Models    │
-    │  Clean+Enrich   │             │  Marts/Facts    │
+    │   Jobs PySpark  │             │   Models dbt    │
+    │  Limpa+Enriq.   │             │  Marts/Fatos    │
     └─────────────────┘             └─────────────────┘
 ```
 
 ## Stack
 
-| Layer | Technology |
+| Camada | Tecnologia |
 |-------|-----------|
-| Orchestration | Apache Airflow 2.9 |
-| Processing | PySpark 3.5 + Delta Lake |
-| Storage | MinIO (S3-compatible) |
-| Modeling | dbt Core + PostgreSQL |
+| Orquestração | Apache Airflow 2.9 |
+| Processamento | PySpark 3.5 + Delta Lake |
+| Armazenamento | MinIO (compatível com S3) |
+| Modelagem | dbt Core + PostgreSQL |
 | Infra | Docker Compose |
 
-## Prerequisites
+## Pré-requisitos
 
-- Docker & Docker Compose
+- Docker e Docker Compose
 - Python 3.11+
-- Kaggle account (for dataset download)
+- Conta no Kaggle (para baixar o dataset)
 
-## Getting Started
+## Primeiros passos
 
-### 1. Clone and configure
+### 1. Clonar e configurar
 
 ```bash
 git clone https://github.com/your-username/brazillian-ecommerce-lakehouse
@@ -58,7 +58,7 @@ cd brazillian-ecommerce-lakehouse
 cp .env.example .env
 ```
 
-### 2. Download the dataset
+### 2. Baixar o dataset
 
 ```bash
 pip install kaggle
@@ -67,25 +67,25 @@ export KAGGLE_KEY=your_key
 python scripts/download_dataset.py
 ```
 
-### 3. Start the stack
+### 3. Subir a stack
 
 ```bash
 docker compose up -d
 ```
 
-Services:
-- Airflow UI: http://localhost:8081 (admin/admin)
-- MinIO Console: http://localhost:9001 (minio/minio123)
-- Spark Master UI: http://localhost:8080
-- PostgreSQL DW: localhost:5433
+Serviços:
+- Interface do Airflow: http://localhost:8081 (admin/admin)
+- Console do MinIO: http://localhost:9001 (minio/minio123)
+- Interface do Spark Master: http://localhost:8080
+- DW PostgreSQL: localhost:5433
 
-### 4. Run the pipeline
+### 4. Executar o pipeline
 
-In the Airflow UI:
-1. Enable and trigger `olist_bronze_ingestion`
-2. After completion, trigger `olist_processing_pipeline`
+Na interface do Airflow:
+1. Ative e dispare `olist_bronze_ingestion`
+2. Ao terminar, dispare `olist_processing_pipeline`
 
-### 5. Run dbt models
+### 5. Executar os models do dbt
 
 ```bash
 cd dbt
@@ -96,28 +96,28 @@ dbt test
 dbt docs generate && dbt docs serve
 ```
 
-## Project Structure
+## Estrutura do projeto
 
 ```
 ├── airflow/
 │   └── dags/
-│       ├── ingestion_dag.py      # Bronze ingestion
-│       └── processing_dag.py     # Spark processing trigger
+│       ├── ingestion_dag.py      # Ingestão na Bronze
+│       └── processing_dag.py     # Disparo do processamento Spark
 ├── spark/
 │   └── jobs/
-│       ├── bronze_to_silver.py   # Cleaning & validation
-│       └── silver_to_gold.py     # Aggregations
+│       ├── bronze_to_silver.py   # Limpeza e validação
+│       └── silver_to_gold.py     # Agregações
 ├── dbt/
 │   └── models/
-│       ├── staging/              # Raw source views
-│       ├── intermediate/         # Business logic
+│       ├── staging/              # Views das fontes brutas
+│       ├── intermediate/         # Lógica de negócio
 │       └── marts/                # fct_orders, dim_customers
 └── scripts/
     └── download_dataset.py
 ```
 
-## Data Model (Gold Layer)
+## Modelo de dados (camada Gold)
 
-- **fct_orders**: one row per order with delivery metrics, totals, customer info
-- **dim_customers**: customer segments (new, returning, loyal) with LTV
-- **agg_revenue_by_state**: monthly revenue breakdown by Brazilian state
+- **fct_orders**: uma linha por pedido, com métricas de entrega, totais e dados do cliente
+- **dim_customers**: segmentos de clientes (novos, recorrentes, fiéis) com LTV
+- **agg_revenue_by_state**: receita mensal por estado brasileiro
