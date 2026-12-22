@@ -53,8 +53,8 @@ Pipeline de dados batch de ponta a ponta com o [dataset de e-commerce brasileiro
 ### 1. Clonar e configurar
 
 ```bash
-git clone https://github.com/your-username/brazillian-ecommerce-lakehouse
-cd brazillian-ecommerce-lakehouse
+git clone https://github.com/joaofiorentin1/brazilian-ecommerce-lakehouse
+cd brazilian-ecommerce-lakehouse
 cp .env.example .env
 ```
 
